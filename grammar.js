@@ -797,13 +797,13 @@ module.exports = grammar({
     double_literal: ($) => $._double_literal,
 
     byte_literal: ($) =>
-      seq("b'", choice($.escape_sequence, token.immediate(/[^']/)), "'"),
+      seq("b'", choice($.escape_sequence, token.immediate(/[^'\r\n]/)), "'"),
 
     byte_escape_literal: (_) =>
       token(choice(/\\x[0-9a-fA-F]{1,2}/, /\\o[0-7]{1,3}/)),
 
     char_literal: ($) =>
-      seq("'", choice($.escape_sequence, token.immediate(/[^']/)), "'"),
+      seq("'", choice($.escape_sequence, token.immediate(/[^'\r\n]/)), "'"),
 
     string_literal: ($) => choice(seq('"', repeat($.string_fragment), '"')),
 
@@ -816,8 +816,8 @@ module.exports = grammar({
 
     unescaped_string_fragment: (_) =>
       choice(
-        token.immediate(prec(1, /\\[^ntbrf'"\\{]/)),
-        token.immediate(prec(1, /[^"\\]+/))
+        token.immediate(prec(1, /\\[^ntbrf'"\\{\r\n]/)),
+        token.immediate(prec(1, /[^"\\\r\n]+/))
       ),
 
     escape_sequence: (_) =>
