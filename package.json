@@ -31,15 +31,15 @@
     "*.wasm"
   ],
   "dependencies": {
-    "node-addon-api": "^8.2.1",
-    "node-gyp-build": "^4.8.2"
+    "node-addon-api": "^8.9.2",
+    "node-gyp-build": "^4.8.4"
   },
   "devDependencies": {
-    "eslint": "^9.21.0",
-    "eslint-config-prettier": "^10.1.5",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-config-treesitter": "^1.0.2",
     "prebuildify": "^6.0.1",
-    "tree-sitter-cli": "^0.26.7"
+    "tree-sitter-cli": "^0.26.13"
   },
   "peerDependencies": {
     "tree-sitter": "^0.25.0"
