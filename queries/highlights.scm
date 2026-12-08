@@ -33,6 +33,12 @@
 (constructor_pattern_argument (label (lowercase_identifier) @variable))
 (case_clause (lowercase_identifier) @variable "=>")
 (matrix_case_clause (lowercase_identifier) @variable "=>")
+(lexmatch_simple_pattern (lowercase_identifier) @variable)
+(lexmatch_as_pattern (lowercase_identifier) @variable)
+(regex_as_pattern (identifier (lowercase_identifier) @variable))
+(lexscan_case_pattern (lowercase_identifier) @variable)
+(regex_match_binding "=" (identifier (lowercase_identifier) @variable))
+(regex_match_binding (label (lowercase_identifier) @variable))
 (let_expression (lowercase_identifier) @variable)
 
 (qualified_identifier (lowercase_identifier) @variable)
@@ -135,6 +141,7 @@
 (struct_pattern (struct_field_pattern (labeled_pattern_pun (lowercase_identifier) @variable.member)))
 (access_expression (accessor (dot_identifier) @variable.member))
 (constructor_pattern_argument (lowercase_identifier) @variable.member "=")
+(regex_match_binding (lowercase_identifier) @variable.member "=")
 (apply_expression (constructor_expression) (arguments (argument (labelled_argument (lowercase_identifier) @variable.member "="))))
 
 ; Attributes
@@ -197,7 +204,7 @@
 	"+" "-" "*" "/" "%"
   "<<" ">>" "|" "&" "^"
   "=" "+=" "-=" "*=" "/=" "%="
-  "<" ">" ">=" "<=" "==" "!="
+  "<" ">" ">=" "<=" "==" "!=" "=~"
   "&&" "||"
   "|>" "<|" "<+" "<?"
   "=>" "->"
@@ -218,7 +225,7 @@
 
 [
   "guard" "guard!" "let" "letrec" "and" "const"
-  "with" "as" "is" "lexmatch?" "lexscan" "using" "where" "first" "longest" "nobreak"
+  "with" "as" "is" "lexmatch" "lexmatch?" "lexscan" "using" "where" "first" "longest" "nobreak"
   "defer" "errdefer"
 ] @keyword
 
@@ -296,6 +303,13 @@
 (string_literal) @string
 (bytes_literal) @string
 (regex_literal) @string.regexp
+(lexmatch_simple_pattern
+  (atomic_pattern
+    (literal
+      [
+        (string_literal)
+        (bytes_literal)
+      ] @string.regexp)))
 (multiline_string_literal) @string
 (escape_sequence) @string.escape
 
