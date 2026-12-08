@@ -5129,7 +5129,7 @@
               "type": "IMMEDIATE_TOKEN",
               "content": {
                 "type": "PATTERN",
-                "value": "[^']"
+                "value": "[^'\\r\\n]"
               }
             }
           ]
@@ -5174,7 +5174,7 @@
               "type": "IMMEDIATE_TOKEN",
               "content": {
                 "type": "PATTERN",
-                "value": "[^']"
+                "value": "[^'\\r\\n]"
               }
             }
           ]
@@ -5282,7 +5282,7 @@
             "value": 1,
             "content": {
               "type": "PATTERN",
-              "value": "\\\\[^ntbrf'\"\\\\{]"
+              "value": "\\\\[^ntbrf'\"\\\\{\\r\\n]"
             }
           }
         },
@@ -5293,7 +5293,7 @@
             "value": 1,
             "content": {
               "type": "PATTERN",
-              "value": "[^\"\\\\]+"
+              "value": "[^\"\\\\\\r\\n]+"
             }
           }
         }
