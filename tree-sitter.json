@@ -8,6 +8,7 @@
       "file-types": ["mbt", "mbti", "moonbit", "moon.pkg"],
       "injection-regex": "^(mbt|moonbit)$",
       "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm",
       "tags": "queries/tags.scm",
       "class-name": "TreeSitterMoonbit",
       "path": "."
@@ -22,6 +23,8 @@
       ],
       "injection-regex": "^mbtp$",
       "highlights": "grammars/mbtp/queries/highlights.scm",
+      "injections": "grammars/mbtp/queries/injections.scm",
+      "locals": "grammars/mbtp/queries/locals.scm",
       "tags": "grammars/mbtp/queries/tags.scm",
       "class-name": "TreeSitterMoonbitMbtp",
       "path": "grammars/mbtp",
