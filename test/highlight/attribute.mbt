@@ -11,5 +11,9 @@ fn fib(n : Int) -> Int {
 #attribute
 // <- attribute
 fn fib2(n : Int) -> Int {
-  -1
+  #trust_unsafe
+  // <- attribute
+  {
+    n
+  }
 }

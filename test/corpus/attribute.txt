@@ -74,3 +74,123 @@ fn fib(n : Int) -> Int {
         (atomic_expression
           (literal
             (integer_literal)))))))
+
+================================================================================
+statement attributes
+================================================================================
+test "statement attributes" {
+  #trust_unsafe
+  {
+    inspect(arr.unsafe_get(0), content="1")
+  }
+  #trust_unsafe
+  inspect(Int32::unsafe_to_char(0x41), content="A")
+  #trust_unsafe
+  let x = arr.unsafe_get(0)
+  #warnings("-unused_value")
+  #trust_unsafe
+  (x + 1)
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (test_definition
+    (string_literal
+      (string_fragment
+        (unescaped_string_fragment)))
+    (block_expression
+      (attributed_statement
+        (attributes
+          (attribute
+            (attribute_expression
+              (lowercase_identifier))))
+        (block_expression
+          (apply_expression
+            (qualified_identifier
+              (lowercase_identifier))
+            (arguments
+              (argument
+                (dot_apply_expression
+                  (qualified_identifier
+                    (lowercase_identifier))
+                  (dot_identifier
+                    (dot_lowercase_identifier))
+                  (argument
+                    (atomic_expression
+                      (literal
+                        (integer_literal))))))
+              (argument
+                (labelled_argument
+                  (lowercase_identifier)
+                  (atomic_expression
+                    (literal
+                      (string_literal
+                        (string_fragment
+                          (unescaped_string_fragment)))))))))))
+      (attributed_statement
+        (attributes
+          (attribute
+            (attribute_expression
+              (lowercase_identifier))))
+        (apply_expression
+          (qualified_identifier
+            (lowercase_identifier))
+          (arguments
+            (argument
+              (apply_expression
+                (method_expression
+                  (type_name
+                    (qualified_type_identifier
+                      (identifier
+                        (uppercase_identifier))))
+                  (lowercase_identifier))
+                (arguments
+                  (argument
+                    (atomic_expression
+                      (literal
+                        (integer_literal)))))))
+            (argument
+              (labelled_argument
+                (lowercase_identifier)
+                (atomic_expression
+                  (literal
+                    (string_literal
+                      (string_fragment
+                        (unescaped_string_fragment))))))))))
+      (attributed_statement
+        (attributes
+          (attribute
+            (attribute_expression
+              (lowercase_identifier))))
+        (let_expression
+          (lowercase_identifier)
+          (dot_apply_expression
+            (qualified_identifier
+              (lowercase_identifier))
+            (dot_identifier
+              (dot_lowercase_identifier))
+            (argument
+              (atomic_expression
+                (literal
+                  (integer_literal)))))))
+      (attributed_statement
+        (attributes
+          (attribute
+            (attribute_expression
+              (lowercase_identifier)
+              (attribute_properties
+                (attribute_property
+                  (attribute_expression
+                    (string_literal
+                      (string_fragment
+                        (unescaped_string_fragment))))))))
+          (attribute
+            (attribute_expression
+              (lowercase_identifier))))
+        (parenthesized_expression
+          (binary_expression
+            (qualified_identifier
+              (lowercase_identifier))
+            (atomic_expression
+              (literal
+                (integer_literal)))))))))
