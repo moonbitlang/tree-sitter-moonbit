@@ -63,6 +63,8 @@ module.exports = grammar({
     "$|",
     $._double_literal,
     "for",
+    $._multiline_language_directive_start,
+    $._multiline_language_continuation,
     $.error_sentinel,
   ],
 
@@ -855,6 +857,34 @@ module.exports = grammar({
         token.immediate(/\\u\{[0-9a-fA-F]+\}/)
       ),
 
+    multiline_language: (_) => token.immediate(/[A-Za-z0-9_][A-Za-z0-9_-]*/),
+
+    multiline_language_directive: ($) =>
+      seq(
+        $._multiline_language_directive_start,
+        field("language", $.multiline_language)
+      ),
+
+    multiline_string_prefix: ($) => "#|",
+
+    _multiline_language_line_content: (_) => token.immediate(/[^\r\n]*/),
+
+    multiline_language_content: ($) =>
+      seq(
+        $.multiline_string_prefix,
+        $._multiline_language_line_content,
+        repeat(
+          seq(
+            $._multiline_language_continuation,
+            optional(
+              alias(token.immediate(/[ \t]+/), $.multiline_string_indent)
+            ),
+            alias(token.immediate(/#\|/), $.multiline_string_prefix),
+            $._multiline_language_line_content
+          )
+        )
+      ),
+
     multiline_string_content: (_) => /[^\n]*/,
 
     multiline_string_fragment: ($) => seq("#|", $.multiline_string_content),
@@ -870,11 +900,25 @@ module.exports = grammar({
       seq("$|", repeat($.multiline_interpolation_content)),
 
     multiline_string_literal: ($) =>
-      prec.left(
-        repeat1(
-          choice(
-            $.multiline_string_fragment,
-            $.multiline_interpolation_fragment
+      choice(
+        prec.left(
+          seq(
+            $.multiline_language_directive,
+            $.multiline_language_content,
+            repeat(
+              choice(
+                $.multiline_string_fragment,
+                $.multiline_interpolation_fragment
+              )
+            )
+          )
+        ),
+        prec.left(
+          repeat1(
+            choice(
+              $.multiline_string_fragment,
+              $.multiline_interpolation_fragment
+            )
           )
         )
       ),

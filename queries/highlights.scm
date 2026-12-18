@@ -310,7 +310,10 @@
         (string_literal)
         (bytes_literal)
       ] @string.regexp)))
-(multiline_string_literal) @string
+(multiline_string_fragment) @string
+(multiline_interpolation_fragment) @string
+(multiline_language_content) @string
+(multiline_string_prefix) @punctuation.special
 (escape_sequence) @string.escape
 
 (interpolator
@@ -327,6 +330,7 @@
 ;; Comments
 
 (comment) @comment @spell
+(multiline_language_directive) @comment
 (block_comment) @comment @spell
 ; (docstring) @comment.documentation @spell
 
