@@ -9505,6 +9505,92 @@
         }
       ]
     },
+    "attributed_statement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "attributes"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "let_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "letrec_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "and_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "let_mut_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "guard_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "guard_let_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "assign_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "named_lambda_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "named_matrix_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "break_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "continue_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "return_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "raise_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "defer_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "proof_assert_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "proof_let_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "unfinished"
+            }
+          ]
+        }
+      ]
+    },
     "_statement_expression": {
       "type": "CHOICE",
       "members": [
@@ -9519,6 +9605,10 @@
         {
           "type": "SYMBOL",
           "name": "type_definition"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "attributed_statement"
         },
         {
           "type": "SYMBOL",
@@ -13253,8 +13343,11 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "STRING",
-          "value": "("
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "STRING",
+            "value": "("
+          }
         },
         {
           "type": "CHOICE",

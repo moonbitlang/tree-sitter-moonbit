@@ -260,6 +260,10 @@
         "named": true
       },
       {
+        "type": "attributed_statement",
+        "named": true
+      },
+      {
         "type": "break_expression",
         "named": true
       },
@@ -1443,6 +1447,93 @@
         },
         {
           "type": "quotation_lowercase_identifier_expander",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "attributed_statement",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "_expression",
+          "named": true
+        },
+        {
+          "type": "and_expression",
+          "named": true
+        },
+        {
+          "type": "assign_expression",
+          "named": true
+        },
+        {
+          "type": "attributes",
+          "named": true
+        },
+        {
+          "type": "break_expression",
+          "named": true
+        },
+        {
+          "type": "continue_expression",
+          "named": true
+        },
+        {
+          "type": "defer_expression",
+          "named": true
+        },
+        {
+          "type": "guard_expression",
+          "named": true
+        },
+        {
+          "type": "guard_let_expression",
+          "named": true
+        },
+        {
+          "type": "let_expression",
+          "named": true
+        },
+        {
+          "type": "let_mut_expression",
+          "named": true
+        },
+        {
+          "type": "letrec_expression",
+          "named": true
+        },
+        {
+          "type": "named_lambda_expression",
+          "named": true
+        },
+        {
+          "type": "named_matrix_expression",
+          "named": true
+        },
+        {
+          "type": "proof_assert_expression",
+          "named": true
+        },
+        {
+          "type": "proof_let_expression",
+          "named": true
+        },
+        {
+          "type": "raise_expression",
+          "named": true
+        },
+        {
+          "type": "return_expression",
+          "named": true
+        },
+        {
+          "type": "unfinished",
           "named": true
         }
       ]
