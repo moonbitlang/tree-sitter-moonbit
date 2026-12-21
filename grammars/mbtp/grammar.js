@@ -22,6 +22,8 @@ module.exports = grammar({
     "$|",
     $._double_literal,
     "for",
+    $._multiline_language_directive_start,
+    $._multiline_language_continuation,
     $.error_sentinel,
   ],
 

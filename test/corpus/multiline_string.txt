@@ -167,3 +167,263 @@ fn main {
                       (argument
                         (qualified_identifier
                           (lowercase_identifier))))))))))))))
+
+================================================================================
+multiline string with language directive
+================================================================================
+let config =
+  // language=json
+  #|{}
+
+extern "js" fn foo() =
+  // language=js
+  #|() => 1
+
+fn patches() {
+  let patch =
+    //language = diff
+    #|@@ -1 +1 @@
+    #|-old
+    #|
+    #|+new
+  inspect(
+    patch,
+    content=(
+      // language=diff
+      #|-old
+      #|+new
+    ),
+  )
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (value_definition
+    (lowercase_identifier)
+    (atomic_expression
+      (literal
+        (multiline_string_literal
+          (multiline_language_directive
+            language: (multiline_language))
+          (multiline_language_content
+            (multiline_string_prefix))))))
+  (function_definition
+    (external_linkage
+      (string_literal
+        (string_fragment
+          (unescaped_string_fragment))))
+    (function_identifier
+      (lowercase_identifier))
+    (parameters)
+    (external_source
+      (multiline_string_literal
+        (multiline_language_directive
+          language: (multiline_language))
+        (multiline_language_content
+          (multiline_string_prefix)))))
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (parameters)
+    (block_expression
+      (let_expression
+        (lowercase_identifier)
+        (atomic_expression
+          (literal
+            (multiline_string_literal
+              (multiline_language_directive
+                language: (multiline_language))
+              (multiline_language_content
+                (multiline_string_prefix)
+                (multiline_string_indent)
+                (multiline_string_prefix)
+                (multiline_string_indent)
+                (multiline_string_prefix)
+                (multiline_string_indent)
+                (multiline_string_prefix))))))
+      (apply_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (arguments
+          (argument
+            (qualified_identifier
+              (lowercase_identifier)))
+          (argument
+            (labelled_argument
+              (lowercase_identifier)
+              (parenthesized_expression
+                (atomic_expression
+                  (literal
+                    (multiline_string_literal
+                      (multiline_language_directive
+                        language: (multiline_language))
+                      (multiline_language_content
+                        (multiline_string_prefix)
+                        (multiline_string_indent)
+                        (multiline_string_prefix)))))))))))))
+
+================================================================================
+multiline string with language directive (boundaries and mixed fragments)
+================================================================================
+fn f() {
+  let mixed =
+    // language=js
+    #|/* open
+    #|still open
+    $|interpolated
+    #|ordinary
+  let with_comment =
+    // language=diff
+    #|+first
+    // stops block
+    #|+second
+  let left_aligned =
+    // language=diff
+#|+a
+#|+b
+  let piped =
+    // language=moonbit
+    #|let n = 1
+    |> println
+  let x = 1
+  // language=moonbit
+  #|let y = 2
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (parameters)
+    (block_expression
+      (let_expression
+        (lowercase_identifier)
+        (atomic_expression
+          (literal
+            (multiline_string_literal
+              (multiline_language_directive
+                language: (multiline_language))
+              (multiline_language_content
+                (multiline_string_prefix)
+                (multiline_string_indent)
+                (multiline_string_prefix))
+              (multiline_interpolation_fragment
+                (multiline_interpolation_content))
+              (multiline_string_fragment
+                (multiline_string_content))))))
+      (let_expression
+        (lowercase_identifier)
+        (atomic_expression
+          (literal
+            (multiline_string_literal
+              (multiline_language_directive
+                language: (multiline_language))
+              (multiline_language_content
+                (multiline_string_prefix))
+              (comment)
+              (multiline_string_fragment
+                (multiline_string_content))))))
+      (let_expression
+        (lowercase_identifier)
+        (atomic_expression
+          (literal
+            (multiline_string_literal
+              (multiline_language_directive
+                language: (multiline_language))
+              (multiline_language_content
+                (multiline_string_prefix)
+                (multiline_string_prefix))))))
+      (let_expression
+        (lowercase_identifier)
+        (binary_expression
+          (atomic_expression
+            (literal
+              (multiline_string_literal
+                (multiline_language_directive
+                  language: (multiline_language))
+                (multiline_language_content
+                  (multiline_string_prefix)))))
+          (qualified_identifier
+            (lowercase_identifier))))
+      (let_expression
+        (lowercase_identifier)
+        (atomic_expression
+          (literal
+            (integer_literal))))
+      (atomic_expression
+        (literal
+          (multiline_string_literal
+            (multiline_language_directive
+              language: (multiline_language))
+            (multiline_language_content
+              (multiline_string_prefix))))))))
+
+================================================================================
+multiline string with ignored language directives
+================================================================================
+fn ignored() {
+  let trailing = // language=diff
+    #|+ordinary
+  let blank =
+    // language=diff
+
+    #|+ordinary
+  let doc =
+    /// language=diff
+    #|+ordinary
+  let extra =
+    // language=diff extra
+    #|+ordinary
+  let interp =
+    // language=diff
+    $|+ordinary
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (parameters)
+    (block_expression
+      (let_expression
+        (lowercase_identifier)
+        (comment)
+        (atomic_expression
+          (literal
+            (multiline_string_literal
+              (multiline_string_fragment
+                (multiline_string_content))))))
+      (let_expression
+        (lowercase_identifier)
+        (comment)
+        (atomic_expression
+          (literal
+            (multiline_string_literal
+              (multiline_string_fragment
+                (multiline_string_content))))))
+      (let_expression
+        (lowercase_identifier)
+        (comment)
+        (atomic_expression
+          (literal
+            (multiline_string_literal
+              (multiline_string_fragment
+                (multiline_string_content))))))
+      (let_expression
+        (lowercase_identifier)
+        (comment)
+        (atomic_expression
+          (literal
+            (multiline_string_literal
+              (multiline_string_fragment
+                (multiline_string_content))))))
+      (let_expression
+        (lowercase_identifier)
+        (comment)
+        (atomic_expression
+          (literal
+            (multiline_string_literal
+              (multiline_interpolation_fragment
+                (multiline_interpolation_content)))))))))
