@@ -5396,6 +5396,41 @@
     }
   },
   {
+    "type": "multiline_language_content",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "multiline_string_indent",
+          "named": true
+        },
+        {
+          "type": "multiline_string_prefix",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "multiline_language_directive",
+    "named": true,
+    "fields": {
+      "language": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "multiline_language",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "multiline_string_fragment",
     "named": true,
     "fields": {},
@@ -5423,11 +5458,24 @@
           "named": true
         },
         {
+          "type": "multiline_language_content",
+          "named": true
+        },
+        {
+          "type": "multiline_language_directive",
+          "named": true
+        },
+        {
           "type": "multiline_string_fragment",
           "named": true
         }
       ]
     }
+  },
+  {
+    "type": "multiline_string_prefix",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "mutability",
@@ -8741,7 +8789,15 @@
     "named": false
   },
   {
+    "type": "multiline_language",
+    "named": true
+  },
+  {
     "type": "multiline_string_content",
+    "named": true
+  },
+  {
+    "type": "multiline_string_indent",
     "named": true
   },
   {

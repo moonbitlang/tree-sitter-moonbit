@@ -4309,6 +4309,14 @@
     },
     {
       "type": "SYMBOL",
+      "name": "_multiline_language_directive_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_multiline_language_continuation"
+    },
+    {
+      "type": "SYMBOL",
       "name": "error_sentinel"
     }
   ],
