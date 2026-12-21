@@ -29,6 +29,27 @@ const binaryExpression = (operand) => {
   );
 };
 
+const attributableStatementExpressions = ($) => [
+  $.let_expression,
+  $.letrec_expression,
+  $.and_expression,
+  $.let_mut_expression,
+  $.guard_expression,
+  $.guard_let_expression,
+  $.assign_expression,
+  $.named_lambda_expression,
+  $.named_matrix_expression,
+  $.break_expression,
+  $.continue_expression,
+  $.return_expression,
+  $.raise_expression,
+  $.defer_expression,
+  $.proof_assert_expression,
+  $.proof_let_expression,
+  $._expression,
+  $.unfinished,
+];
+
 module.exports = grammar({
   name: "moonbit",
 
@@ -1309,29 +1330,16 @@ module.exports = grammar({
 
     nobreak_clause: ($) => seq("nobreak", $.block_expression),
 
+    attributed_statement: ($) =>
+      seq($.attributes, choice(...attributableStatementExpressions($))),
+
     _statement_expression: ($) =>
       choice(
         $.struct_definition,
         $.enum_definition,
         $.type_definition,
-        $.let_expression,
-        $.letrec_expression,
-        $.and_expression,
-        $.let_mut_expression,
-        $.guard_expression,
-        $.guard_let_expression,
-        $.assign_expression,
-        $.named_lambda_expression,
-        $.named_matrix_expression,
-        $.break_expression,
-        $.continue_expression,
-        $.return_expression,
-        $.raise_expression,
-        $.defer_expression,
-        $.proof_assert_expression,
-        $.proof_let_expression,
-        $._expression,
-        $.unfinished
+        $.attributed_statement,
+        ...attributableStatementExpressions($)
       ),
 
     defer_expression: ($) => seq(choice("defer", "errdefer"), $._expression),
@@ -1850,7 +1858,8 @@ module.exports = grammar({
 
     block_comment: (_) => token(seq("/*", /[^*]*\*+([^/*][^*]*\*+)*/, "/")),
 
-    attribute_properties: ($) => seq("(", list(",", $.attribute_property), ")"),
+    attribute_properties: ($) =>
+      seq(token.immediate("("), list(",", $.attribute_property), ")"),
 
     attribute_property: ($) =>
       choice(
