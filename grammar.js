@@ -1049,10 +1049,21 @@ module.exports = grammar({
     labeled_expression_pun: ($) => $._lowercase_identifier,
 
     block_expression: ($) =>
-      seq("{", list($._semicolon, $._statement_expression), "}"),
+      seq("{", list($._semicolon, $._block_statement), "}"),
 
     nonempty_block_expression: ($) =>
-      seq("{", list1($._semicolon, $._statement_expression), "}"),
+      seq("{", list1($._semicolon, $._block_statement), "}"),
+
+    // `letrec f = ... and g = ...` on one line has no semicolon before `and`.
+    // Its nodes are siblings, as when `and` is on a line of its own.
+    _block_statement: ($) =>
+      choice(
+        $._statement_expression,
+        seq(
+          choice($.letrec_expression, $.and_expression, $.attributed_statement),
+          repeat1($.and_expression)
+        )
+      ),
 
     anonymous_lambda_expression: ($) =>
       seq(
