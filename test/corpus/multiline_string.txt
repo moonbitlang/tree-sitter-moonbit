@@ -427,3 +427,49 @@ fn ignored() {
             (multiline_string_literal
               (multiline_interpolation_fragment
                 (multiline_interpolation_content)))))))))
+
+================================================================================
+multiline string after a semicolon
+================================================================================
+fn main {
+  a();
+  #|one
+  #|two
+  b();
+  $|one
+  $|two
+  c()
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (apply_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (arguments))
+      (atomic_expression
+        (literal
+          (multiline_string_literal
+            (multiline_string_fragment
+              (multiline_string_content))
+            (multiline_string_fragment
+              (multiline_string_content)))))
+      (apply_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (arguments))
+      (atomic_expression
+        (literal
+          (multiline_string_literal
+            (multiline_interpolation_fragment
+              (multiline_interpolation_content))
+            (multiline_interpolation_fragment
+              (multiline_interpolation_content)))))
+      (apply_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (arguments)))))
