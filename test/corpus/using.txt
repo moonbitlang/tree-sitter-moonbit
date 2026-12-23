@@ -22,3 +22,30 @@ using @builtin {not}
       (package_identifier)
       (using_target
         (lowercase_identifier)))))
+
+================================================================================
+using values and constants
+================================================================================
+pub using @pkg {
+  func,
+  Const,
+  func as func2,
+  Const as Const2,
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (using_declaration
+    (visibility)
+    (using_targets
+      (package_identifier)
+      (using_target
+        (lowercase_identifier))
+      (using_target
+        (uppercase_identifier))
+      (using_target
+        (lowercase_identifier)
+        (lowercase_identifier))
+      (using_target
+        (uppercase_identifier)
+        (uppercase_identifier)))))

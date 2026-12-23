@@ -305,3 +305,78 @@ import { "moonbitlang/core/async/fs" } for "test"
         (string_literal
           (string_fragment
             (unescaped_string_fragment)))))))
+
+================================================================================
+hyphens in package names
+================================================================================
+fn init {
+  @xx-y.v
+  let _ : @pkg-one/pkg-two.Type = @pkg-one/pkg-two.value
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (qualified_identifier
+        (package_identifier)
+        (dot_lowercase_identifier))
+      (let_expression
+        (any_pattern)
+        (type_annotation
+          (qualified_type_identifier
+            (package_identifier)
+            (dot_identifier
+              (dot_uppercase_identifier))))
+        (qualified_identifier
+          (package_identifier)
+          (dot_lowercase_identifier))))))
+
+================================================================================
+hyphens in package names (interface)
+================================================================================
+package "moonbit-community/treesitter-lint/ocaml"
+
+pub let ocaml : @treesitter-lint.Language
+
+pub fn load(String, Array[@treesitter-lint.Language]) -> RuleFile
+--------------------------------------------------------------------------------
+
+(structure
+  (package_declaration
+    (string_literal
+      (string_fragment
+        (unescaped_string_fragment))))
+  (value_definition
+    (visibility)
+    (lowercase_identifier)
+    (type_annotation
+      (qualified_type_identifier
+        (package_identifier)
+        (dot_identifier
+          (dot_uppercase_identifier)))))
+  (function_definition
+    (visibility)
+    (function_identifier
+      (lowercase_identifier))
+    (parameters
+      (parameter
+        (qualified_type_identifier
+          (identifier
+            (uppercase_identifier))))
+      (parameter
+        (apply_type
+          (qualified_type_identifier
+            (identifier
+              (uppercase_identifier)))
+          (type_arguments
+            (qualified_type_identifier
+              (package_identifier)
+              (dot_identifier
+                (dot_uppercase_identifier)))))))
+    (return_type
+      (qualified_type_identifier
+        (identifier
+          (uppercase_identifier))))))

@@ -1,0 +1,140 @@
+================================================================================
+labelled block
+================================================================================
+fn main {
+  let value = answer~: {
+    if ready {
+      break answer~ 42
+    }
+    0
+  }
+  l~: {
+    break l~
+  }
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (let_expression
+        (lowercase_identifier)
+        (labelled_block_expression
+          (loop_label
+            (label
+              (lowercase_identifier)))
+          (block_expression
+            (if_expression
+              (qualified_identifier
+                (lowercase_identifier))
+              (block_expression
+                (break_expression
+                  (label
+                    (lowercase_identifier))
+                  (atomic_expression
+                    (literal
+                      (integer_literal))))))
+            (atomic_expression
+              (literal
+                (integer_literal))))))
+      (labelled_block_expression
+        (loop_label
+          (label
+            (lowercase_identifier)))
+        (block_expression
+          (break_expression
+            (label
+              (lowercase_identifier))))))))
+
+================================================================================
+transparent labelled block
+================================================================================
+fn main {
+  for i = 0; i < 5; i = i + 1 {
+    join~~: {
+      if i == 3 {
+        break
+      }
+      break join~~ ()
+    }
+  }
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (for_expression
+        (for_binder
+          (lowercase_identifier)
+          (atomic_expression
+            (literal
+              (integer_literal))))
+        (binary_expression
+          (qualified_identifier
+            (lowercase_identifier))
+          (atomic_expression
+            (literal
+              (integer_literal))))
+        (for_binder
+          (lowercase_identifier)
+          (binary_expression
+            (qualified_identifier
+              (lowercase_identifier))
+            (atomic_expression
+              (literal
+                (integer_literal)))))
+        (block_expression
+          (labelled_block_expression
+            (loop_label
+              (label
+                (lowercase_identifier)))
+            (block_expression
+              (if_expression
+                (binary_expression
+                  (qualified_identifier
+                    (lowercase_identifier))
+                  (atomic_expression
+                    (literal
+                      (integer_literal))))
+                (block_expression
+                  (break_expression)))
+              (break_expression
+                (label
+                  (lowercase_identifier))
+                (unit_expression)))))))))
+
+================================================================================
+labelled block as an argument
+================================================================================
+fn main {
+  f(l~: { 1 }, l~)
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (apply_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (arguments
+          (argument
+            (labelled_block_expression
+              (loop_label
+                (label
+                  (lowercase_identifier)))
+              (block_expression
+                (atomic_expression
+                  (literal
+                    (integer_literal))))))
+          (argument
+            (forwarded_labelled_argument
+              (label
+                (lowercase_identifier)))))))))

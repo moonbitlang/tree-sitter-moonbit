@@ -754,21 +754,18 @@ fn main {
     (function_identifier
       (lowercase_identifier))
     (block_expression
-      (apply_expression
-        (qualified_identifier
-          (lowercase_identifier))
-        (apply_operator)
-        (arguments
-          (argument
-            (atomic_expression
-              (literal
-                (integer_literal))))))
-      (apply_expression
-        (qualified_identifier
-          (lowercase_identifier))
-        (apply_operator)
-        (arguments
-          (argument
+      (qualified_identifier
+        (lowercase_identifier))
+      (unary_expression
+        (parenthesized_expression
+          (atomic_expression
+            (literal
+              (integer_literal)))))
+      (qualified_identifier
+        (lowercase_identifier))
+      (unary_expression
+        (unary_expression
+          (parenthesized_expression
             (atomic_expression
               (literal
                 (integer_literal)))))))))

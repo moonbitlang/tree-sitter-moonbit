@@ -6,6 +6,21 @@ const additive_operators = ["+", "-"];
 const shift_operators = ["<<", ">>"];
 const comparative_operators = [">", ">=", "<=", "<", "==", "!="];
 
+// Characters of a name, as in `RE_LIDENT_START` and `RE_IDENT_CONTINUE` of
+// moonbitlang/parser `lexer/regex.mbt`. Besides letters they cover CJK
+// characters and emoji. Only ASCII A-Z starts an uppercase name.
+const unicode_identifier_characters =
+  "\\u{a1}-\\u{ac}\\u{ae}-\\u{2af}\\u{1100}-\\u{11ff}\\u{1e00}-\\u{1eff}" +
+  "\\u{2070}-\\u{209f}\\u{2150}-\\u{218f}\\u{2e80}-\\u{2eff}\\u{2ff0}-\\u{2fff}" +
+  "\\u{3001}-\\u{30ff}\\u{31c0}-\\u{9fff}\\u{ac00}-\\u{d7ff}\\u{f900}-\\u{faff}" +
+  "\\u{fe00}-\\u{fe0f}\\u{fe30}-\\u{fe4f}\\u{1f000}-\\u{1fbff}" +
+  "\\u{20000}-\\u{2a6df}\\u{2a700}-\\u{2ebef}\\u{2f800}-\\u{2fa1f}" +
+  "\\u{30000}-\\u{323af}\\u{e0100}-\\u{e01ef}";
+const identifier_continue = `[0-9A-Z_a-z${unicode_identifier_characters}]*`;
+const identifier_name = `[A-Z_a-z${unicode_identifier_characters}]${identifier_continue}`;
+const uppercase_name = `[A-Z]${identifier_continue}`;
+const lowercase_name = `[_a-z${unicode_identifier_characters}]${identifier_continue}`;
+
 const binaryExpression = (operand) => {
   /**
    * @type {[string, RuleOrLiteral][]}
@@ -25,7 +40,9 @@ const binaryExpression = (operand) => {
   return choice(
     ...table.map(([precedence, operator]) =>
       prec.left(precedence, seq(operand, operator, operand))
-    )
+    ),
+    // Implication in proofs
+    prec.right("implies", seq(operand, "→", operand))
   );
 };
 
@@ -95,6 +112,7 @@ module.exports = grammar({
       $.regex_match_expression,
       "and",
       "or",
+      "implies",
       "pipe",
     ],
     [$.range_pattern, $.is_expression],
@@ -126,8 +144,7 @@ module.exports = grammar({
     [$.extenum_definition, $._extenum_extension_target],
     [$.atomic_expression, $.map_element_key],
     [$.labeled_pattern_pun, $.qualified_identifier],
-    [$.list_comprehension_binder, $.any_pattern],
-    [$.list_comprehension_binder, $._simple_pattern],
+    [$.list_comprehension_binder, $.for_in_expression],
     [$.block_expression, $.empty_struct_or_map_pattern],
     [$.literal, $.map_element_key],
     [$.literal, $.regex_atom_pattern],
@@ -150,6 +167,7 @@ module.exports = grammar({
         $.enum_definition,
         $.extenum_definition,
         $.extenum_extension,
+        $.enumview_definition,
         $.value_definition,
         $.const_definition,
         $.function_definition,
@@ -259,6 +277,7 @@ module.exports = grammar({
     type_definition: ($) =>
       seq(
         optional($.attributes),
+        optional("declare"),
         optional($.visibility),
         optional("extern"),
         "type",
@@ -332,6 +351,7 @@ module.exports = grammar({
 
     struct_field_declaration: ($) =>
       seq(
+        optional($.attributes),
         optional($.visibility),
         optional($.mutability),
         $._lowercase_identifier,
@@ -371,7 +391,7 @@ module.exports = grammar({
         "extenum",
         $.identifier,
         optional($.type_parameters),
-        $._extenum_body,
+        optional($._extenum_body),
         optional($.derive_directive)
       ),
 
@@ -393,14 +413,42 @@ module.exports = grammar({
 
     _extenum_body: ($) => seq("{", list($._semicolon, $.enum_constructor), "}"),
 
+    // A view presents a type through constructors computed by a function.
+    enumview_definition: ($) =>
+      seq(
+        optional($.attributes),
+        optional($.visibility),
+        "enumview",
+        optional($.type_parameters),
+        $.identifier,
+        "{",
+        list($._semicolon, $.enum_constructor),
+        "}",
+        "for",
+        field("type", $._type),
+        "with",
+        field("name", $._lowercase_identifier),
+        $.parameters,
+        $.block_expression
+      ),
+
     enum_constructor_payload: ($) =>
       choice(
-        seq("(", list1(",", $.constructor_parameter), ")"),
+        seq(
+          "(",
+          list1(",", $.constructor_parameter),
+          ")",
+          optional(seq("=", $.integer_literal))
+        ),
         seq("=", $.integer_literal)
       ),
 
     enum_constructor: ($) =>
-      seq($._uppercase_identifier, optional($.enum_constructor_payload)),
+      seq(
+        optional($.attributes),
+        $._uppercase_identifier,
+        optional($.enum_constructor_payload)
+      ),
 
     constructor_parameter: ($) =>
       choice(
@@ -411,6 +459,7 @@ module.exports = grammar({
     value_definition: ($) =>
       seq(
         optional($.attributes),
+        optional("declare"),
         optional($.visibility),
         "let",
         $._lowercase_identifier,
@@ -521,7 +570,7 @@ module.exports = grammar({
         "(",
         list(",", $.trait_method_parameter),
         ")",
-        optional(seq("->", $.return_type)),
+        optional(choice(seq("->", $.return_type), $.error_annotation)),
         optional($.trait_method_default_annotation)
       ),
 
@@ -594,7 +643,14 @@ module.exports = grammar({
       choice(
         seq("type", $._type, optional(seq("as", $.identifier))),
         seq("trait", $.qualified_type_identifier, optional(seq("as", $.identifier))),
-        $._lowercase_identifier
+        seq(
+          $._lowercase_identifier,
+          optional(seq("as", $._lowercase_identifier))
+        ),
+        seq(
+          $._uppercase_identifier,
+          optional(seq("as", $._uppercase_identifier))
+        )
       ),
 
     using_targets: ($) =>
@@ -624,7 +680,7 @@ module.exports = grammar({
         $.function_identifier,
         optional("!"),
         $.parameters,
-        optional(seq("->", $.return_type)),
+        optional(choice(seq("->", $.return_type), $.error_annotation)),
         choice($.block_expression, seq("=", $.external_source))
       ),
 
@@ -632,6 +688,7 @@ module.exports = grammar({
     impl_declaration: ($) =>
       seq(
         optional($.attributes),
+        optional("declare"),
         optional($.visibility),
         "impl",
         optional($.type_parameters),
@@ -671,6 +728,8 @@ module.exports = grammar({
         $.for_in_expression,
         $.try_catch_expression,
         $.try_expression,
+        $.labelled_block_expression,
+        $.quantifier_expression,
         $.arrow_function_expression
       ),
 
@@ -839,14 +898,14 @@ module.exports = grammar({
 
     unescaped_string_fragment: (_) =>
       choice(
-        token.immediate(prec(1, /\\[^ntbrf'"\\{\r\n]/)),
+        token.immediate(prec(1, /\\[^ntbrf'"\\\/` {\r\n]/)),
         token.immediate(prec(1, /[^"\\\r\n]+/))
       ),
 
     escape_sequence: (_) =>
       choice(
-        // \n, \t, \b, \r, \f, \", \\
-        token.immediate(/\\[ntbrf'"\\]/),
+        // \n, \t, \b, \r, \f, \', \", \\, \/, \`, and an escaped space
+        token.immediate(/\\[ntbrf'"\\\/` ]/),
         // octal
         token.immediate(/\\o[0-7]{1,3}/),
         // hex
@@ -924,7 +983,7 @@ module.exports = grammar({
       ),
 
     unary_expression: ($) =>
-      seq(choice("-", "+", "!", "not"), $._simple_expression),
+      seq(choice("-", "+", "!"), $._simple_expression),
 
     _non_pipe_binary_expression: ($) =>
       binaryExpression($._non_pipe_expression),
@@ -1031,7 +1090,14 @@ module.exports = grammar({
       choice(
         $._uppercase_identifier,
         seq($.package_identifier, $.dot_uppercase_identifier),
-        seq($.type_name, "::", $._uppercase_identifier)
+        seq($.type_name, "::", $._uppercase_identifier),
+        // A constructor from another package, as added by `extenum`
+        seq(
+          $.type_name,
+          "::",
+          $.package_identifier,
+          $.dot_uppercase_identifier
+        )
       ),
 
     labelled_argument: ($) => seq($._lowercase_identifier, "=", $._expression),
@@ -1123,20 +1189,25 @@ module.exports = grammar({
     iterator_expression: ($) =>
       seq("[|", list(",", seq(optional(".."), $._expression)), "|]"),
 
-    list_comprehension_expression: ($) =>
-      seq(
-        "[",
+    list_comprehension_expression: ($) => {
+      const comprehension = seq(
         choice($.list_comprehension_for_in, $.list_comprehension_for),
         optional($.list_comprehension_guard),
         "=>",
-        $._expression,
-        "]"
-      ),
+        $._expression
+      );
+      // `[| ... |]` builds an iterator instead of an array.
+      return choice(
+        seq("[", comprehension, "]"),
+        seq("[|", comprehension, "|]")
+      );
+    },
 
     list_comprehension_for_in: ($) =>
       seq(
         "for",
         strictList1(",", $.list_comprehension_binder),
+        optional(","),
         "in",
         $._expression,
         optional(
@@ -1178,14 +1249,7 @@ module.exports = grammar({
     list_comprehension_for_binder: ($) =>
       seq($._lowercase_identifier, "=", $._simple_expression),
 
-    list_comprehension_binder: ($) =>
-      choice(
-        $._lowercase_identifier,
-        "_",
-        $.tuple_pattern,
-        $.struct_pattern,
-        $.constructor_pattern
-      ),
+    list_comprehension_binder: ($) => $._pattern,
 
     list_comprehension_guard: ($) => seq("if", $._expression),
 
@@ -1221,7 +1285,12 @@ module.exports = grammar({
       seq(
         "lexmatch",
         $._simple_expression,
-        optional(seq(choice("using", "with"), choice("first", "longest"))),
+        optional(
+          choice(
+            seq(choice("using", "with"), choice("first", "longest")),
+            seq("with", $._lowercase_identifier)
+          )
+        ),
         "{",
         list($._semicolon, $.lexmatch_case_clause),
         "}"
@@ -1240,11 +1309,14 @@ module.exports = grammar({
       ),
 
     lexscan_case_clause: ($) =>
-      seq(
-        $.lexscan_case_pattern,
-        optional($.pattern_guard),
-        "=>",
-        $._statement_expression
+      choice(
+        seq(
+          $.lexscan_case_pattern,
+          optional($.pattern_guard),
+          "=>",
+          $._statement_expression
+        ),
+        $.unfinished
       ),
 
     lexscan_case_pattern: ($) =>
@@ -1316,18 +1388,35 @@ module.exports = grammar({
       ),
 
     case_clause: ($) =>
-      seq($._pattern, optional($.pattern_guard), "=>", $._statement_expression),
+      choice(
+        seq(
+          $._pattern,
+          optional($.pattern_guard),
+          "=>",
+          $._statement_expression
+        ),
+        $.unfinished
+      ),
 
     lexmatch_case_clause: ($) =>
-      seq(
-        choice(
-          $.lexmatch_pattern,
-          $.regex_as_pattern,
-          seq("(", $.regex_as_pattern, ",", list(",", $.regex_match_binding), ")")
+      choice(
+        seq(
+          choice(
+            $.lexmatch_pattern,
+            $.regex_as_pattern,
+            seq(
+              "(",
+              $.regex_as_pattern,
+              ",",
+              list(",", $.regex_match_binding),
+              ")"
+            )
+          ),
+          optional($.pattern_guard),
+          "=>",
+          $._statement_expression
         ),
-        optional($.pattern_guard),
-        "=>",
-        $._statement_expression
+        $.unfinished
       ),
 
     break_expression: ($) =>
@@ -1344,7 +1433,8 @@ module.exports = grammar({
         optional($.try_else_clause)
       ),
 
-    try_expression: ($) => seq("try", choice("!", "?"), $._simple_expression),
+    // `try!` is one token: `try !x catch { ... }` negates `x` instead.
+    try_expression: ($) => seq(choice("try!", "try?"), $._simple_expression),
 
     try_catch_clause: ($) =>
       seq(
@@ -1418,8 +1508,7 @@ module.exports = grammar({
 
     let_mut_expression: ($) =>
       seq(
-        "let",
-        "mut",
+        choice(seq("let", "mut"), "var"),
         $._lowercase_identifier,
         optional($.type_annotation),
         "=",
@@ -1483,6 +1572,20 @@ module.exports = grammar({
       ),
 
     loop_label: ($) => seq($.label, ":"),
+
+    // `break label~ value` leaves the block. With `label~~`, an unlabelled
+    // `break` or `continue` inside still refers to the enclosing loop.
+    labelled_block_expression: ($) => seq($.loop_label, $.block_expression),
+
+    quantifier_expression: ($) =>
+      seq(
+        field("quantifier", choice("∀", "∃")),
+        field("name", $._lowercase_identifier),
+        ":",
+        field("type", $._type),
+        ",",
+        field("body", choice($.quantifier_expression, $._simple_expression))
+      ),
 
     where_clause_field: ($) => seq($._lowercase_identifier, ":", $._expression),
 
@@ -1549,6 +1652,7 @@ module.exports = grammar({
         optional($.loop_label),
         "for",
         strictList(",", $._pattern),
+        optional(","),
         "in",
         $._expression,
         optional(
@@ -1618,6 +1722,7 @@ module.exports = grammar({
         $.atomic_pattern,
         $._lowercase_identifier,
         $.constructor_pattern,
+        $.bitstring_pattern,
         $.tuple_pattern,
         $.constraint_pattern,
         $.array_pattern,
@@ -1664,8 +1769,25 @@ module.exports = grammar({
 
     array_pattern: ($) => seq("[", list(",", $.array_sub_pattern), "]"),
 
+    // `u16le(x)`, `bytes(16, view)`, ... The compiler takes any lowercase name
+    // here and checks it later.
     bitstring_pattern: ($) =>
-      seq(choice(/[ui]\d+(le|be)?/, "v128le"), "(", $._pattern, ")"),
+      prec(
+        1,
+        seq(
+          alias($.lowercase_identifier, $.bitstring_constructor),
+          "(",
+          list1(
+            ",",
+            choice(
+              seq($._lowercase_identifier, "=", $._pattern),
+              $.label,
+              $._pattern
+            )
+          ),
+          ")"
+        )
+      ),
 
     lexmatch_pattern: ($) =>
       choice(
@@ -1722,12 +1844,19 @@ module.exports = grammar({
         seq("..", $.constructor_expression),
         seq("..", $.string_literal),
         seq("..", $.bytes_literal),
-        $.bitstring_pattern,
         $._pattern
       ),
 
     struct_pattern: ($) =>
-      seq("{", list1(",", $.struct_field_pattern), optional(".."), "}"),
+      choice(
+        seq(
+          "{",
+          list1(",", $.struct_field_pattern),
+          optional(seq("..", optional(","))),
+          "}"
+        ),
+        seq("{", "..", optional(","), "}")
+      ),
 
     struct_field_pattern: ($) =>
       choice($.labeled_pattern, $.labeled_pattern_pun),
@@ -1737,7 +1866,12 @@ module.exports = grammar({
     labeled_pattern_pun: ($) => $._lowercase_identifier,
 
     map_pattern: ($) =>
-      seq("{", list1(",", $.map_element_pattern), optional(".."), "}"),
+      seq(
+        "{",
+        list1(",", $.map_element_pattern),
+        optional(seq("..", optional(","))),
+        "}"
+      ),
 
     map_element_pattern: ($) =>
       seq($.map_element_key, optional("?"), ":", $._pattern),
@@ -1745,7 +1879,17 @@ module.exports = grammar({
     empty_struct_or_map_pattern: (_) => seq("{", "}"),
 
     range_pattern: ($) =>
-      seq($._simple_pattern, choice("..<", "..=", "..<="), $._simple_pattern),
+      seq(
+        $._simple_pattern,
+        choice(
+          "..<",
+          "..=",
+          "..<=",
+          token(prec(1, ">..")),
+          token(prec(1, ">=.."))
+        ),
+        $._simple_pattern
+      ),
 
     _type: ($) => choice($._simple_type, $.function_type),
 
@@ -1786,15 +1930,22 @@ module.exports = grammar({
 
     type_annotation: ($) => seq(":", $._type),
 
-    error_annotation: ($) =>
-      choice(
+    error_annotation: ($) => {
+      const error = choice(
         "raise",
         "noraise",
-        "nocancel",
-        seq("noraise", "+", "nocancel"),
         seq("raise", $._type),
         seq("raise", "?")
-      ),
+      );
+      return prec.right(
+        choice(
+          error,
+          "nocancel",
+          seq(error, "+", "nocancel"),
+          seq("nocancel", "+", error)
+        )
+      );
+    },
 
     return_type: ($) =>
       choice(
@@ -1805,7 +1956,8 @@ module.exports = grammar({
         seq($._simple_type, $.error_annotation)
       ),
 
-    label: ($) => seq($._lowercase_identifier, "~"),
+    // `label~~` names a labelled block that is transparent to `break`.
+    label: ($) => seq($._lowercase_identifier, choice("~", "~~")),
 
     optional_label: ($) => seq($._lowercase_identifier, "?"),
 
@@ -1840,12 +1992,11 @@ module.exports = grammar({
     pub: (_) => "pub",
 
     // Identifiers
-    uppercase_identifier: (_) => /[\p{Uppercase_Letter}][_\p{XID_Continue}]*/v,
+    uppercase_identifier: (_) => new RegExp(uppercase_name, "u"),
 
     _uppercase_identifier: ($) => $.uppercase_identifier,
 
-    lowercase_identifier: (_) =>
-      /[_[\p{XID_Start}--\p{Uppercase_Letter}]][_\p{XID_Continue}]*/v,
+    lowercase_identifier: (_) => new RegExp(lowercase_name, "u"),
 
     _lowercase_identifier: ($) => $.lowercase_identifier,
 
@@ -1858,16 +2009,15 @@ module.exports = grammar({
     dot_identifier: ($) =>
       choice($.dot_lowercase_identifier, $.dot_uppercase_identifier),
 
-    dot_lowercase_identifier: (_) =>
-      /\.[_[\p{XID_Start}--\p{Uppercase_Letter}]][_\p{XID_Continue}]*/v,
+    dot_lowercase_identifier: (_) => new RegExp(`\\.${lowercase_name}`, "u"),
 
-    dot_uppercase_identifier: (_) =>
-      /\.[\p{Uppercase_Letter}][_\p{XID_Continue}]*/v,
+    dot_uppercase_identifier: (_) => new RegExp(`\\.${uppercase_name}`, "u"),
 
     dot_dot_identifier: ($) =>
-      seq("..", /[_\p{XID_Start}][_\p{XID_Continue}]*/v),
+      seq("..", new RegExp(identifier_name, "u")),
 
-    package_identifier: (_) => /@[_\p{XID_Start}\/][_\p{XID_Continue}\/]*/v,
+    package_identifier: (_) =>
+      /@[A-Za-z_][A-Za-z0-9_-]*(\/[A-Za-z_][A-Za-z0-9_-]*)*/,
 
     qualified_identifier: ($) =>
       choice(
@@ -1914,6 +2064,7 @@ module.exports = grammar({
     attribute_expression: ($) =>
       choice(
         seq($.package_identifier, $.dot_identifier),
+        seq($.package_identifier, $.dot_identifier, $.attribute_properties),
         $._lowercase_identifier,
         $._uppercase_identifier,
         seq($._lowercase_identifier, $.dot_lowercase_identifier),
@@ -1924,8 +2075,11 @@ module.exports = grammar({
           $.attribute_properties
         ),
         seq($._uppercase_identifier, $.attribute_properties),
+        $.attribute_array,
         $.string_literal
       ),
+
+    attribute_array: ($) => seq("[", list(",", $.attribute_expression), "]"),
 
     attribute: ($) => seq("#", $.attribute_expression),
 

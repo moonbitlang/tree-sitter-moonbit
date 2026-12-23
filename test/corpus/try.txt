@@ -473,3 +473,85 @@ test "decoding UTF8 with bom" {
                   (string_literal
                     (string_fragment
                       (unescaped_string_fragment))))))))))))
+
+================================================================================
+try! and try? take a whole pipeline
+================================================================================
+fn main {
+  let a = try! x |> f |> g
+  let b = try? x + y
+  let c = try! 42 as &Show
+  let d = try! x is Some(_)
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (let_expression
+        (lowercase_identifier)
+        (try_expression
+          (binary_expression
+            (binary_expression
+              (qualified_identifier
+                (lowercase_identifier))
+              (qualified_identifier
+                (lowercase_identifier)))
+            (qualified_identifier
+              (lowercase_identifier)))))
+      (let_expression
+        (lowercase_identifier)
+        (try_expression
+          (binary_expression
+            (qualified_identifier
+              (lowercase_identifier))
+            (qualified_identifier
+              (lowercase_identifier)))))
+      (let_expression
+        (lowercase_identifier)
+        (try_expression
+          (as_expression
+            (atomic_expression
+              (literal
+                (integer_literal)))
+            (type_name
+              (qualified_type_identifier
+                (identifier
+                  (uppercase_identifier)))))))
+      (let_expression
+        (lowercase_identifier)
+        (try_expression
+          (is_expression
+            (qualified_identifier
+              (lowercase_identifier))
+            (constructor_pattern
+              (constructor_expression
+                (uppercase_identifier))
+              (constructor_pattern_argument
+                (any_pattern)))))))))
+
+================================================================================
+try before a negation
+================================================================================
+fn main {
+  try !x catch {
+    _ => ()
+  }
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (try_catch_expression
+        (unary_expression
+          (qualified_identifier
+            (lowercase_identifier)))
+        (try_catch_clause
+          (case_clause
+            (any_pattern)
+            (unit_expression)))))))

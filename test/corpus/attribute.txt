@@ -194,3 +194,60 @@ test "statement attributes" {
             (atomic_expression
               (literal
                 (integer_literal)))))))))
+
+================================================================================
+attribute arrays and package names
+================================================================================
+#custom.name([a, b, "c"])
+#custom.name(@qual.Type, key=@qual.name(x))
+fn f() -> Unit {
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (attributes
+      (attribute
+        (attribute_expression
+          (lowercase_identifier)
+          (dot_lowercase_identifier)
+          (attribute_properties
+            (attribute_property
+              (attribute_expression
+                (attribute_array
+                  (attribute_expression
+                    (lowercase_identifier))
+                  (attribute_expression
+                    (lowercase_identifier))
+                  (attribute_expression
+                    (string_literal
+                      (string_fragment
+                        (unescaped_string_fragment))))))))))
+      (attribute
+        (attribute_expression
+          (lowercase_identifier)
+          (dot_lowercase_identifier)
+          (attribute_properties
+            (attribute_property
+              (attribute_expression
+                (package_identifier)
+                (dot_identifier
+                  (dot_uppercase_identifier))))
+            (attribute_property
+              (lowercase_identifier)
+              (attribute_expression
+                (package_identifier)
+                (dot_identifier
+                  (dot_lowercase_identifier))
+                (attribute_properties
+                  (attribute_property
+                    (attribute_expression
+                      (lowercase_identifier))))))))))
+    (function_identifier
+      (lowercase_identifier))
+    (parameters)
+    (return_type
+      (qualified_type_identifier
+        (identifier
+          (uppercase_identifier))))
+    (block_expression)))

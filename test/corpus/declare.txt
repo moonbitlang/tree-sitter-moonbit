@@ -88,3 +88,78 @@ declare pub fn fallible() -> Int raise
         (identifier
           (uppercase_identifier)))
       (error_annotation))))
+
+================================================================================
+declare type
+================================================================================
+declare type T
+
+declare pub type S[X]
+--------------------------------------------------------------------------------
+
+(structure
+  (type_definition
+    (identifier
+      (uppercase_identifier)))
+  (type_definition
+    (visibility)
+    (identifier
+      (uppercase_identifier))
+    (type_parameters
+      (type_identifier
+        (identifier
+          (uppercase_identifier))))))
+
+================================================================================
+declare impl
+================================================================================
+declare impl Show for S
+
+declare impl[T : Show] Show for S[T]
+--------------------------------------------------------------------------------
+
+(structure
+  (impl_declaration
+    (type_name
+      (qualified_type_identifier
+        (identifier
+          (uppercase_identifier))))
+    (qualified_type_identifier
+      (identifier
+        (uppercase_identifier))))
+  (impl_declaration
+    (type_parameters
+      (type_identifier
+        (identifier
+          (uppercase_identifier))
+        (constraints
+          (constraint
+            (qualified_type_identifier
+              (identifier
+                (uppercase_identifier)))))))
+    (type_name
+      (qualified_type_identifier
+        (identifier
+          (uppercase_identifier))))
+    (apply_type
+      (qualified_type_identifier
+        (identifier
+          (uppercase_identifier)))
+      (type_arguments
+        (qualified_type_identifier
+          (identifier
+            (uppercase_identifier)))))))
+
+================================================================================
+declare let
+================================================================================
+declare let x : Int
+--------------------------------------------------------------------------------
+
+(structure
+  (value_definition
+    (lowercase_identifier)
+    (type_annotation
+      (qualified_type_identifier
+        (identifier
+          (uppercase_identifier))))))

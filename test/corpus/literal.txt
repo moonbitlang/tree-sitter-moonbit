@@ -612,3 +612,60 @@ fn init {
         (atomic_expression
           (literal
             (integer_literal)))))))
+
+================================================================================
+separators in hexadecimal floats
+================================================================================
+fn main {
+  0x1_1_4_.5_14_p+2_33
+  0x1.8p3F
+  1_1_4_.5_14_e-2_33
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (atomic_expression
+        (literal
+          (double_literal)))
+      (atomic_expression
+        (literal
+          (float_literal)))
+      (atomic_expression
+        (literal
+          (double_literal))))))
+
+================================================================================
+escaped slash, backquote and space
+================================================================================
+fn main {
+  '\/'
+  "\/ \` \ "
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (atomic_expression
+        (literal
+          (char_literal
+            (escape_sequence))))
+      (atomic_expression
+        (literal
+          (string_literal
+            (string_fragment
+              (escape_sequence))
+            (string_fragment
+              (unescaped_string_fragment))
+            (string_fragment
+              (escape_sequence))
+            (string_fragment
+              (unescaped_string_fragment))
+            (string_fragment
+              (escape_sequence))))))))
