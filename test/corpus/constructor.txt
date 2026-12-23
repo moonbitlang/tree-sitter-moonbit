@@ -78,3 +78,72 @@ fn init {
             (dot_identifier
               (dot_uppercase_identifier))))
         (uppercase_identifier)))))
+
+================================================================================
+constructor of a type from another package
+================================================================================
+fn main {
+  let a = Ty::@pkg.Constr
+  let b = @pkg.Ty::@pkg.Constr(1)
+  match a {
+    Ty::@pkg.Constr => ()
+    Ty::@pkg.Constr(x) => ()
+  }
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (let_expression
+        (lowercase_identifier)
+        (constructor_expression
+          (type_name
+            (qualified_type_identifier
+              (identifier
+                (uppercase_identifier))))
+          (package_identifier)
+          (dot_uppercase_identifier)))
+      (let_expression
+        (lowercase_identifier)
+        (apply_expression
+          (constructor_expression
+            (type_name
+              (qualified_type_identifier
+                (package_identifier)
+                (dot_identifier
+                  (dot_uppercase_identifier))))
+            (package_identifier)
+            (dot_uppercase_identifier))
+          (arguments
+            (argument
+              (atomic_expression
+                (literal
+                  (integer_literal)))))))
+      (match_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (case_clause
+          (constructor_pattern
+            (constructor_expression
+              (type_name
+                (qualified_type_identifier
+                  (identifier
+                    (uppercase_identifier))))
+              (package_identifier)
+              (dot_uppercase_identifier)))
+          (unit_expression))
+        (case_clause
+          (constructor_pattern
+            (constructor_expression
+              (type_name
+                (qualified_type_identifier
+                  (identifier
+                    (uppercase_identifier))))
+              (package_identifier)
+              (dot_uppercase_identifier))
+            (constructor_pattern_argument
+              (lowercase_identifier)))
+          (unit_expression))))))

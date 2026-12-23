@@ -798,6 +798,7 @@ fn main {
           (array_pattern
             (array_sub_pattern
               (bitstring_pattern
+                (bitstring_constructor)
                 (atomic_pattern
                   (literal
                     (integer_literal)))))
@@ -807,6 +808,7 @@ fn main {
           (array_pattern
             (array_sub_pattern
               (bitstring_pattern
+                (bitstring_constructor)
                 (lowercase_identifier)))
             (array_sub_pattern))
           (unit_expression))
@@ -814,6 +816,7 @@ fn main {
           (array_pattern
             (array_sub_pattern
               (bitstring_pattern
+                (bitstring_constructor)
                 (lowercase_identifier)))
             (array_sub_pattern))
           (unit_expression))
@@ -821,6 +824,7 @@ fn main {
           (array_pattern
             (array_sub_pattern
               (bitstring_pattern
+                (bitstring_constructor)
                 (lowercase_identifier)))
             (array_sub_pattern))
           (unit_expression))
@@ -828,6 +832,7 @@ fn main {
           (array_pattern
             (array_sub_pattern
               (bitstring_pattern
+                (bitstring_constructor)
                 (as_pattern
                   (lowercase_identifier)
                   (lowercase_identifier))))
@@ -837,6 +842,7 @@ fn main {
           (array_pattern
             (array_sub_pattern
               (bitstring_pattern
+                (bitstring_constructor)
                 (any_pattern)))
             (array_sub_pattern))
           (unit_expression))
@@ -844,6 +850,7 @@ fn main {
           (array_pattern
             (array_sub_pattern
               (bitstring_pattern
+                (bitstring_constructor)
                 (atomic_pattern
                   (literal
                     (integer_literal)))))
@@ -853,6 +860,7 @@ fn main {
           (array_pattern
             (array_sub_pattern
               (bitstring_pattern
+                (bitstring_constructor)
                 (as_pattern
                   (or_pattern
                     (atomic_pattern
@@ -872,6 +880,7 @@ fn main {
           (array_pattern
             (array_sub_pattern
               (bitstring_pattern
+                (bitstring_constructor)
                 (lowercase_identifier)))
             (array_sub_pattern))
           (unit_expression))
@@ -879,6 +888,7 @@ fn main {
           (array_pattern
             (array_sub_pattern
               (bitstring_pattern
+                (bitstring_constructor)
                 (lowercase_identifier)))
             (array_sub_pattern))
           (unit_expression))))))
@@ -954,6 +964,7 @@ fn classify(input : UInt16, bytes : Bytes) {
           (array_pattern
             (array_sub_pattern
               (bitstring_pattern
+                (bitstring_constructor)
                 (lowercase_identifier)))
             (array_sub_pattern
               (qualified_identifier
@@ -1029,3 +1040,247 @@ fn main {
           (case_clause
             (any_pattern)
             (unit_expression)))))))
+
+================================================================================
+bit patterns
+================================================================================
+fn main {
+  match x {
+    i6(x) => ()
+    u8(a) | i8(a) => ()
+    [bytes(16, bs), u16_le(b), v128le(_), ..] => ()
+    [u8be(0x40..=0x7F), ..] => ()
+    [bits(n=a, l~)] => ()
+  }
+  x is u8(a) && y
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (match_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (case_clause
+          (bitstring_pattern
+            (bitstring_constructor)
+            (lowercase_identifier))
+          (unit_expression))
+        (case_clause
+          (or_pattern
+            (bitstring_pattern
+              (bitstring_constructor)
+              (lowercase_identifier))
+            (bitstring_pattern
+              (bitstring_constructor)
+              (lowercase_identifier)))
+          (unit_expression))
+        (case_clause
+          (array_pattern
+            (array_sub_pattern
+              (bitstring_pattern
+                (bitstring_constructor)
+                (atomic_pattern
+                  (literal
+                    (integer_literal)))
+                (lowercase_identifier)))
+            (array_sub_pattern
+              (bitstring_pattern
+                (bitstring_constructor)
+                (lowercase_identifier)))
+            (array_sub_pattern
+              (bitstring_pattern
+                (bitstring_constructor)
+                (any_pattern)))
+            (array_sub_pattern))
+          (unit_expression))
+        (case_clause
+          (array_pattern
+            (array_sub_pattern
+              (bitstring_pattern
+                (bitstring_constructor)
+                (range_pattern
+                  (atomic_pattern
+                    (literal
+                      (integer_literal)))
+                  (atomic_pattern
+                    (literal
+                      (integer_literal))))))
+            (array_sub_pattern))
+          (unit_expression))
+        (case_clause
+          (array_pattern
+            (array_sub_pattern
+              (bitstring_pattern
+                (bitstring_constructor)
+                (lowercase_identifier)
+                (lowercase_identifier)
+                (label
+                  (lowercase_identifier)))))
+          (unit_expression)))
+      (binary_expression
+        (is_expression
+          (qualified_identifier
+            (lowercase_identifier))
+          (bitstring_pattern
+            (bitstring_constructor)
+            (lowercase_identifier)))
+        (qualified_identifier
+          (lowercase_identifier))))))
+
+================================================================================
+descending range patterns
+================================================================================
+fn main {
+  match x {
+    -1>=.._ => ()
+    0>=..0 => ()
+    _>..1 => ()
+  }
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (match_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (case_clause
+          (range_pattern
+            (atomic_pattern
+              (integer_literal))
+            (any_pattern))
+          (unit_expression))
+        (case_clause
+          (range_pattern
+            (atomic_pattern
+              (literal
+                (integer_literal)))
+            (atomic_pattern
+              (literal
+                (integer_literal))))
+          (unit_expression))
+        (case_clause
+          (range_pattern
+            (any_pattern)
+            (atomic_pattern
+              (literal
+                (integer_literal))))
+          (unit_expression))))))
+
+================================================================================
+open struct and map patterns
+================================================================================
+fn main {
+  match x {
+    { .. } => ()
+    { .., } => ()
+    { a, .., } => ()
+    { "x": 100, .., } => ()
+  }
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (match_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (case_clause
+          (struct_pattern)
+          (unit_expression))
+        (case_clause
+          (struct_pattern)
+          (unit_expression))
+        (case_clause
+          (struct_pattern
+            (struct_field_pattern
+              (labeled_pattern_pun
+                (lowercase_identifier))))
+          (unit_expression))
+        (case_clause
+          (map_pattern
+            (map_element_pattern
+              (map_element_key
+                (literal
+                  (string_literal
+                    (string_fragment
+                      (unescaped_string_fragment)))))
+              (atomic_pattern
+                (literal
+                  (integer_literal)))))
+          (unit_expression))))))
+
+================================================================================
+unfinished cases
+================================================================================
+fn main {
+  match x {
+    0 => ()
+    ...
+  }
+  lexmatch s {
+    re"a" => ()
+    ...
+  }
+  lexscan s {
+    re"a" => ()
+    ...
+  }
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (match_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (case_clause
+          (atomic_pattern
+            (literal
+              (integer_literal)))
+          (unit_expression))
+        (case_clause
+          (unfinished)))
+      (lexmatch_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (lexmatch_case_clause
+          (regex_as_pattern
+            (regex_or_pattern
+              (regex_sequence_pattern
+                (regex_atom_pattern
+                  (regex_literal
+                    (string_fragment
+                      (unescaped_string_fragment)))))))
+          (unit_expression))
+        (lexmatch_case_clause
+          (unfinished)))
+      (lexscan_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (lexscan_case_clause
+          (lexscan_case_pattern
+            (regex_pattern
+              (regex_as_pattern
+                (regex_or_pattern
+                  (regex_sequence_pattern
+                    (regex_atom_pattern
+                      (regex_literal
+                        (string_fragment
+                          (unescaped_string_fragment)))))))))
+          (unit_expression))
+        (lexscan_case_clause
+          (unfinished))))))

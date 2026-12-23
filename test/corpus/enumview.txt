@@ -1,0 +1,104 @@
+================================================================================
+enumview
+================================================================================
+enumview V {
+  C
+  D
+} for A with view(x) {
+  C
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (enumview_definition
+    (identifier
+      (uppercase_identifier))
+    (enum_constructor
+      (uppercase_identifier))
+    (enum_constructor
+      (uppercase_identifier))
+    (qualified_type_identifier
+      (identifier
+        (uppercase_identifier)))
+    (lowercase_identifier)
+    (parameters
+      (parameter
+        (positional_parameter
+          (lowercase_identifier))))
+    (block_expression
+      (constructor_expression
+        (uppercase_identifier)))))
+
+================================================================================
+enumview with type parameters
+================================================================================
+#deprecated
+pub enumview[A : Show] V {
+  SNil
+  SCons(String, List[A])
+} for List[A] with view(self : List[A]) {
+  SNil
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (enumview_definition
+    (attributes
+      (attribute
+        (attribute_expression
+          (lowercase_identifier))))
+    (visibility)
+    (type_parameters
+      (type_identifier
+        (identifier
+          (uppercase_identifier))
+        (constraints
+          (constraint
+            (qualified_type_identifier
+              (identifier
+                (uppercase_identifier)))))))
+    (identifier
+      (uppercase_identifier))
+    (enum_constructor
+      (uppercase_identifier))
+    (enum_constructor
+      (uppercase_identifier)
+      (enum_constructor_payload
+        (constructor_parameter
+          (qualified_type_identifier
+            (identifier
+              (uppercase_identifier))))
+        (constructor_parameter
+          (apply_type
+            (qualified_type_identifier
+              (identifier
+                (uppercase_identifier)))
+            (type_arguments
+              (qualified_type_identifier
+                (identifier
+                  (uppercase_identifier))))))))
+    (apply_type
+      (qualified_type_identifier
+        (identifier
+          (uppercase_identifier)))
+      (type_arguments
+        (qualified_type_identifier
+          (identifier
+            (uppercase_identifier)))))
+    (lowercase_identifier)
+    (parameters
+      (parameter
+        (positional_parameter
+          (lowercase_identifier)
+          (type_annotation
+            (apply_type
+              (qualified_type_identifier
+                (identifier
+                  (uppercase_identifier)))
+              (type_arguments
+                (qualified_type_identifier
+                  (identifier
+                    (uppercase_identifier)))))))))
+    (block_expression
+      (constructor_expression
+        (uppercase_identifier)))))

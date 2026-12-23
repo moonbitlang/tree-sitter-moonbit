@@ -1,0 +1,160 @@
+================================================================================
+quantifiers
+================================================================================
+fn f(n : Int) -> Int where {
+  proof_require: ∀ i : Int, i <= n,
+  proof_ensure: result => ∃ i : Int, i <= result,
+} {
+  proof_assert ∀ i : Int, ∃ j : Int, p(i, j)
+  n
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (parameters
+      (parameter
+        (positional_parameter
+          (lowercase_identifier)
+          (type_annotation
+            (qualified_type_identifier
+              (identifier
+                (uppercase_identifier)))))))
+    (return_type
+      (qualified_type_identifier
+        (identifier
+          (uppercase_identifier))))
+    (where_clause
+      (where_clause_field
+        (lowercase_identifier)
+        (quantifier_expression
+          (lowercase_identifier)
+          (qualified_type_identifier
+            (identifier
+              (uppercase_identifier)))
+          (binary_expression
+            (qualified_identifier
+              (lowercase_identifier))
+            (qualified_identifier
+              (lowercase_identifier)))))
+      (where_clause_field
+        (lowercase_identifier)
+        (arrow_function_expression
+          (lowercase_identifier)
+          (quantifier_expression
+            (lowercase_identifier)
+            (qualified_type_identifier
+              (identifier
+                (uppercase_identifier)))
+            (binary_expression
+              (qualified_identifier
+                (lowercase_identifier))
+              (qualified_identifier
+                (lowercase_identifier)))))))
+    (block_expression
+      (proof_assert_expression
+        (quantifier_expression
+          (lowercase_identifier)
+          (qualified_type_identifier
+            (identifier
+              (uppercase_identifier)))
+          (quantifier_expression
+            (lowercase_identifier)
+            (qualified_type_identifier
+              (identifier
+                (uppercase_identifier)))
+            (apply_expression
+              (qualified_identifier
+                (lowercase_identifier))
+              (arguments
+                (argument
+                  (qualified_identifier
+                    (lowercase_identifier)))
+                (argument
+                  (qualified_identifier
+                    (lowercase_identifier))))))))
+      (qualified_identifier
+        (lowercase_identifier)))))
+
+================================================================================
+implication
+================================================================================
+fn f() -> Unit {
+  proof_assert a → b → c
+  proof_assert a || b → c && d
+  proof_assert (∀ i : Int, p(i)) → q
+  proof_assert ∀ i : Int, p(i) → q(i)
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (parameters)
+    (return_type
+      (qualified_type_identifier
+        (identifier
+          (uppercase_identifier))))
+    (block_expression
+      (proof_assert_expression
+        (binary_expression
+          (qualified_identifier
+            (lowercase_identifier))
+          (binary_expression
+            (qualified_identifier
+              (lowercase_identifier))
+            (qualified_identifier
+              (lowercase_identifier)))))
+      (proof_assert_expression
+        (binary_expression
+          (binary_expression
+            (qualified_identifier
+              (lowercase_identifier))
+            (qualified_identifier
+              (lowercase_identifier)))
+          (binary_expression
+            (qualified_identifier
+              (lowercase_identifier))
+            (qualified_identifier
+              (lowercase_identifier)))))
+      (proof_assert_expression
+        (binary_expression
+          (parenthesized_expression
+            (quantifier_expression
+              (lowercase_identifier)
+              (qualified_type_identifier
+                (identifier
+                  (uppercase_identifier)))
+              (apply_expression
+                (qualified_identifier
+                  (lowercase_identifier))
+                (arguments
+                  (argument
+                    (qualified_identifier
+                      (lowercase_identifier)))))))
+          (qualified_identifier
+            (lowercase_identifier))))
+      (proof_assert_expression
+        (quantifier_expression
+          (lowercase_identifier)
+          (qualified_type_identifier
+            (identifier
+              (uppercase_identifier)))
+          (binary_expression
+            (apply_expression
+              (qualified_identifier
+                (lowercase_identifier))
+              (arguments
+                (argument
+                  (qualified_identifier
+                    (lowercase_identifier)))))
+            (apply_expression
+              (qualified_identifier
+                (lowercase_identifier))
+              (arguments
+                (argument
+                  (qualified_identifier
+                    (lowercase_identifier)))))))))))

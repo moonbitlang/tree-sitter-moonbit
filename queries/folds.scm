@@ -5,6 +5,7 @@
   (enum_definition)
   (extenum_definition)
   (extenum_extension)
+  (enumview_definition)
   (function_definition)
   (value_definition)
   (if_expression)

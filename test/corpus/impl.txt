@@ -260,3 +260,47 @@ impl Mapper for T with fn[A] map(self : T, value : A) -> A = "%mapper"
       (string_literal
         (string_fragment
           (unescaped_string_fragment))))))
+
+================================================================================
+impl method with an effect and no return type
+================================================================================
+impl T for S with fn f(self) raise {
+}
+
+impl T for S with fn g(self) nocancel {
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (impl_definition
+    (type_name
+      (qualified_type_identifier
+        (identifier
+          (uppercase_identifier))))
+    (qualified_type_identifier
+      (identifier
+        (uppercase_identifier)))
+    (function_identifier
+      (lowercase_identifier))
+    (parameters
+      (parameter
+        (positional_parameter
+          (lowercase_identifier))))
+    (error_annotation)
+    (block_expression))
+  (impl_definition
+    (type_name
+      (qualified_type_identifier
+        (identifier
+          (uppercase_identifier))))
+    (qualified_type_identifier
+      (identifier
+        (uppercase_identifier)))
+    (function_identifier
+      (lowercase_identifier))
+    (parameters
+      (parameter
+        (positional_parameter
+          (lowercase_identifier))))
+    (error_annotation)
+    (block_expression)))

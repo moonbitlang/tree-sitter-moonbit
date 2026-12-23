@@ -267,7 +267,7 @@ static enum FloatLiteralResult scan_float_literal(TSLexer *lexer,
       if (lexer->lookahead == '+' || lexer->lookahead == '-') {
         advance(lexer);
       }
-      while (iswdigit(lexer->lookahead)) {
+      while (iswdigit(lexer->lookahead) || lexer->lookahead == '_') {
         advance(lexer);
       }
     }
@@ -292,20 +292,18 @@ static const char *asi_result_to_string[] = {
 };
 #endif
 
+// Whether `c` continues a name, so that `for1` is not the keyword `for`. Names
+// may contain CJK characters and emoji, which `iswalnum` does not all cover.
+static bool is_identifier_continue(int32_t c) {
+  return iswalnum(c) || c == '_' || (c > 0xa0 && !iswspace(c));
+}
+
 static bool test_symbol_end(TSLexer *lexer) {
-  if (iswalpha(lexer->lookahead) || lexer->lookahead == '_') {
-    return false;
-  } else {
-    return true;
-  }
+  return !is_identifier_continue(lexer->lookahead);
 }
 
 static enum AsiResult asi_symbol_end(TSLexer *lexer) {
-  if (iswalpha(lexer->lookahead) || lexer->lookahead == '_') {
-    return ASI_INSERT;
-  } else {
-    return ASI_REMOVE;
-  }
+  return test_symbol_end(lexer) ? ASI_REMOVE : ASI_INSERT;
 }
 
 static bool test_symbol(TSLexer *lexer, const char *expected) {
@@ -434,16 +432,10 @@ static enum AsiResult can_insert_semi(TSLexer *lexer,
       return ASI_REMOVE;
     }
   case '!':
+    // `!` starts a statement, also in `!(a || b)`. The removed error call
+    // syntax `f!(args)` has to be on one line.
     advance(lexer);
-    while (iswblank(lexer->lookahead)) {
-      advance(lexer);
-    }
-    // Preserve legacy f\n!(args) / f\n!!(args), while allowing a new
-    // statement such as !predicate() after an expression on the previous line.
-    return lexer->lookahead == '(' || lexer->lookahead == '!' ||
-                   lexer->lookahead == '='
-               ? ASI_REMOVE
-               : ASI_INSERT;
+    return lexer->lookahead == '=' ? ASI_REMOVE : ASI_INSERT;
   case ':':
   case ',':
   case ')':
@@ -482,10 +474,30 @@ static enum AsiResult can_insert_semi(TSLexer *lexer,
     return asi_symbol(lexer, "erive");
   case 'w':
     advance(lexer);
-    return asi_symbol(lexer, "ith");
+    switch (lexer->lookahead) {
+    case 'h':
+      return asi_symbol(lexer, "here");
+    case 'i':
+      return asi_symbol(lexer, "ith");
+    default:
+      return ASI_INSERT;
+    }
   case 'n':
     advance(lexer);
-    return asi_symbol(lexer, "obreak");
+    if (lexer->lookahead != 'o') {
+      return ASI_INSERT;
+    }
+    advance(lexer);
+    switch (lexer->lookahead) {
+    case 'b':
+      return asi_symbol(lexer, "break");
+    case 'c':
+      return asi_symbol(lexer, "cancel");
+    case 'r':
+      return asi_symbol(lexer, "raise");
+    default:
+      return ASI_INSERT;
+    }
   default:
     return ASI_INSERT;
   }
@@ -601,6 +613,10 @@ bool tree_sitter_external_scanner(scan)(void *payload, TSLexer *lexer,
   }
 
   if (valid_symbols[FLOAT_LITERAL]) {
+    skip_spaces(lexer, valid_symbols, &at_line_start);
+    // An integer is left to the internal lexer. End the token here, before the
+    // digits, to be able to reset the state first.
+    lexer->mark_end(lexer);
     switch (scan_float_literal(lexer, valid_symbols, &at_line_start)) {
     case FLOAT_LITERAL_OK:
       lexer->mark_end(lexer);
@@ -608,6 +624,13 @@ bool tree_sitter_external_scanner(scan)(void *payload, TSLexer *lexer,
       trace("parsed float_literal\n");
       return true;
     case FLOAT_LITERAL_ERR:
+      if (valid_symbols[SCANNER_RESET] && context->remove_semi) {
+        // Otherwise the newline after `; 1` would not end the statement.
+        tree_sitter_external_scanner(reset)(context);
+        lexer->result_symbol = SCANNER_RESET;
+        trace("parsed automatic_newline\n");
+        return true;
+      }
       return false;
     case FLOAT_LITERAL_NOT:
       break;

@@ -246,3 +246,28 @@ fn main {
             (lexmatch_simple_pattern
               (any_pattern)))
           (unit_expression))))))
+
+================================================================================
+lexmatch with a named strategy
+================================================================================
+fn main {
+  lexmatch s with xxx {
+    a => ()
+  }
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (lexmatch_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (lowercase_identifier)
+        (lexmatch_case_clause
+          (lexmatch_pattern
+            (lexmatch_simple_pattern
+              (lowercase_identifier)))
+          (unit_expression))))))

@@ -109,3 +109,24 @@ pub extend Cmd with BitOr::{lor as pipe, land}
       (lowercase_identifier))
     (extended_method
       (lowercase_identifier))))
+
+================================================================================
+extend with a trait of a hyphenated package
+================================================================================
+pub extend Key with @moonbit-community/prettyprinter.Pretty::{pretty}
+--------------------------------------------------------------------------------
+
+(structure
+  (trait_method_extension
+    (visibility)
+    (type_name
+      (qualified_type_identifier
+        (identifier
+          (uppercase_identifier))))
+    (type_name
+      (qualified_type_identifier
+        (package_identifier)
+        (dot_identifier
+          (dot_uppercase_identifier))))
+    (extended_method
+      (lowercase_identifier))))

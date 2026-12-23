@@ -37,3 +37,45 @@ fn init {
         (atomic_expression
           (literal
             (integer_literal)))))))
+
+================================================================================
+struct field attributes
+================================================================================
+struct S {
+  #attr.tag1
+  a : Int
+  #attr.tag2
+  #attr.tag3
+  mut b : Bool
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (struct_definition
+    (identifier
+      (uppercase_identifier))
+    (struct_field_declaration
+      (attributes
+        (attribute
+          (attribute_expression
+            (lowercase_identifier)
+            (dot_lowercase_identifier))))
+      (lowercase_identifier)
+      (qualified_type_identifier
+        (identifier
+          (uppercase_identifier))))
+    (struct_field_declaration
+      (attributes
+        (attribute
+          (attribute_expression
+            (lowercase_identifier)
+            (dot_lowercase_identifier)))
+        (attribute
+          (attribute_expression
+            (lowercase_identifier)
+            (dot_lowercase_identifier))))
+      (mutability)
+      (lowercase_identifier)
+      (qualified_type_identifier
+        (identifier
+          (uppercase_identifier))))))

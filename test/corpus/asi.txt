@@ -84,3 +84,103 @@ fn main {
               (atomic_expression
                 (literal
                   (integer_literal))))))))))
+
+================================================================================
+negated group after a block
+================================================================================
+fn main {
+  for x in xs {
+  }
+  // comment
+  !(a || b)
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (for_in_expression
+        (lowercase_identifier)
+        (qualified_identifier
+          (lowercase_identifier))
+        (block_expression))
+      (comment)
+      (unary_expression
+        (parenthesized_expression
+          (binary_expression
+            (qualified_identifier
+              (lowercase_identifier))
+            (qualified_identifier
+              (lowercase_identifier))))))))
+
+================================================================================
+newline after a semicolon and an integer
+================================================================================
+fn main {
+  a; 1
+  b
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (qualified_identifier
+        (lowercase_identifier))
+      (atomic_expression
+        (literal
+          (integer_literal)))
+      (qualified_identifier
+        (lowercase_identifier)))))
+
+================================================================================
+no semicolon before where, noraise and nocancel
+================================================================================
+fn f() -> Int
+where {
+  proof_require: a,
+} {
+  1
+}
+
+async fn g() -> Int
+  noraise + nocancel {
+  1
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (parameters)
+    (return_type
+      (qualified_type_identifier
+        (identifier
+          (uppercase_identifier))))
+    (where_clause
+      (where_clause_field
+        (lowercase_identifier)
+        (qualified_identifier
+          (lowercase_identifier))))
+    (block_expression
+      (atomic_expression
+        (literal
+          (integer_literal)))))
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (parameters)
+    (return_type
+      (qualified_type_identifier
+        (identifier
+          (uppercase_identifier)))
+      (error_annotation))
+    (block_expression
+      (atomic_expression
+        (literal
+          (integer_literal))))))
