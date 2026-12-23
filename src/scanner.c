@@ -638,8 +638,17 @@ bool tree_sitter_external_scanner(scan)(void *payload, TSLexer *lexer,
   }
 
   if (valid_symbols[MULTILINE_STRING_SEPARATOR] ||
-      valid_symbols[MULTILINE_INTERPOLATION_SEPARATOR]) {
+      valid_symbols[MULTILINE_INTERPOLATION_SEPARATOR] ||
+      valid_symbols[FOR_KEYWORD]) {
+    // Looking for `#|`, `$|` and `for` can go past the `#` of an attribute or
+    // the `f` of a name. End the token here, so that a SCANNER_RESET does not
+    // contain them.
     skip_spaces(lexer, valid_symbols, &at_line_start);
+    lexer->mark_end(lexer);
+  }
+
+  if (valid_symbols[MULTILINE_STRING_SEPARATOR] ||
+      valid_symbols[MULTILINE_INTERPOLATION_SEPARATOR]) {
     tracef("multiline: lookahead: %c @ %d\n", lexer->lookahead,
            lexer->get_column(lexer));
     if (valid_symbols[MULTILINE_STRING_SEPARATOR] && lexer->lookahead == '#') {
@@ -668,7 +677,6 @@ bool tree_sitter_external_scanner(scan)(void *payload, TSLexer *lexer,
   }
 
   if (valid_symbols[FOR_KEYWORD]) {
-    skip_spaces(lexer, valid_symbols, &at_line_start);
     if (test_symbol(lexer, "for")) {
       lexer->result_symbol = FOR_KEYWORD;
       lexer->mark_end(lexer);
@@ -738,7 +746,6 @@ bool tree_sitter_external_scanner(scan)(void *payload, TSLexer *lexer,
 
   if (valid_symbols[SCANNER_RESET] && context->remove_semi) {
     lexer->result_symbol = SCANNER_RESET;
-    lexer->mark_end(lexer);
     trace("parsed automatic_newline\n");
     context->remove_semi = false;
     tree_sitter_external_scanner(reset)(context);
