@@ -95,3 +95,112 @@ fn main {
         (atomic_expression
           (literal
             (integer_literal)))))))
+
+================================================================================
+names starting like `for` after a semicolon
+================================================================================
+fn main {
+  a(); foo()
+  a(); f; fo
+  a();
+  forx = 1
+  a(); for x in y { }
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (apply_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (arguments))
+      (apply_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (arguments))
+      (apply_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (arguments))
+      (qualified_identifier
+        (lowercase_identifier))
+      (qualified_identifier
+        (lowercase_identifier))
+      (apply_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (arguments))
+      (assign_expression
+        (left_value
+          (qualified_identifier
+            (lowercase_identifier)))
+        (assign_operator)
+        (atomic_expression
+          (literal
+            (integer_literal))))
+      (apply_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (arguments))
+      (for_in_expression
+        (lowercase_identifier)
+        (qualified_identifier
+          (lowercase_identifier))
+        (block_expression)))))
+
+================================================================================
+attribute after a semicolon
+================================================================================
+fn main {
+  a();
+  #cfg(x)
+  let b = 1
+  a(); #cfg(x)
+  let b = 1
+}
+--------------------------------------------------------------------------------
+
+(structure
+  (function_definition
+    (function_identifier
+      (lowercase_identifier))
+    (block_expression
+      (apply_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (arguments))
+      (attributed_statement
+        (attributes
+          (attribute
+            (attribute_expression
+              (lowercase_identifier)
+              (attribute_properties
+                (attribute_property
+                  (attribute_expression
+                    (lowercase_identifier)))))))
+        (let_expression
+          (lowercase_identifier)
+          (atomic_expression
+            (literal
+              (integer_literal)))))
+      (apply_expression
+        (qualified_identifier
+          (lowercase_identifier))
+        (arguments))
+      (attributed_statement
+        (attributes
+          (attribute
+            (attribute_expression
+              (lowercase_identifier)
+              (attribute_properties
+                (attribute_property
+                  (attribute_expression
+                    (lowercase_identifier)))))))
+        (let_expression
+          (lowercase_identifier)
+          (atomic_expression
+            (literal
+              (integer_literal))))))))
