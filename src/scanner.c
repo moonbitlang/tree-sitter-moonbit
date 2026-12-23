@@ -658,6 +658,7 @@ bool tree_sitter_external_scanner(scan)(void *payload, TSLexer *lexer,
         lexer->result_symbol = MULTILINE_STRING_SEPARATOR;
         lexer->mark_end(lexer);
         context->multiline_string = true;
+        context->remove_semi = false;
         tracef("setting multiline_string to %s\n", "true");
         trace("parsed multiline_string_separator\n");
         return true;
@@ -670,6 +671,7 @@ bool tree_sitter_external_scanner(scan)(void *payload, TSLexer *lexer,
         lexer->result_symbol = MULTILINE_INTERPOLATION_SEPARATOR;
         lexer->mark_end(lexer);
         context->multiline_string = true;
+        context->remove_semi = false;
         trace("parsed multiline_interpolation_separator\n");
         return true;
       }
